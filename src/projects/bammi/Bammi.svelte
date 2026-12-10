@@ -23,6 +23,7 @@
 
 <script lang="ts">
   import { RefreshIcon } from '@hugeicons/core-free-icons';
+  import { untrack } from 'svelte';
   import FieldBackground from '../../components/FieldBackground.svelte';
   import Button from '../../components/ui/Button.svelte';
   import ModalDialog from '../../components/ui/ModalDialog.svelte';
@@ -449,7 +450,11 @@
       { capture: true, signal },
     );
 
-    if (!loadSavedGame()) newGame('medium', 'friend');
+    // Restore/start reads game state; untracked so moves don't re-run this mount effect
+    // (which would cancel in-flight moves and reload the stale save).
+    untrack(() => {
+      if (!loadSavedGame()) newGame('medium', 'friend');
+    });
 
     return () => {
       generation++;
